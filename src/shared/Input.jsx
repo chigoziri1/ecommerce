@@ -28,7 +28,7 @@ function Input({
     <div>
       <input
         id={id}
-        className={`w-full rounded-md outline-none p-2 ${className}`}
+        className={`w-full rounded-md bg-white p-2 text-black outline-none placeholder:text-gray-500 ${className}`}
         type={type}
         placeholder={placeholder}
         required={required}
