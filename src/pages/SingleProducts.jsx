@@ -72,13 +72,6 @@ if (!singleProduct) {
 
 		const productPrice = Number(price) || 0;
 
-		const handleAddToCart = () => {
-		if (sizes.length > 0 && !defaultSize) return;
-
-		// Connect your existing cart function here.
-		// Pass singleProduct, defaultSize, and quantity.
-		};
-
 		return (
 		<Layout>
 		<main className="min-h-screen bg-white px-4 py-6 sm:px-6 sm:py-10 lg:px-10">

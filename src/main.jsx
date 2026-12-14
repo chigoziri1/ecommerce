@@ -16,6 +16,8 @@ import { UserProvider } from './context/UserProvider.jsx'
 import Register from './pages/Register.jsx'
 import Login from './pages/Login.jsx'
 import Profile from './pages/Profile.jsx'
+import VerifyAccount from './pages/VerifyAccount.jsx'
+import ResetPassword from './pages/ResetPassword.jsx'
 import { ProductProvider } from './context/ProductProvider.jsx'
 
 const router = createBrowserRouter([{
@@ -69,6 +71,14 @@ const router = createBrowserRouter([{
 		{
 			element: <Profile/>,
 			path: "profile"
+		},
+		{
+			element: <VerifyAccount/>,
+			path: "verify-account"
+		},
+		{
+			element: <ResetPassword/>,
+			path: "reset-password"
 		}
 	]
 }])
