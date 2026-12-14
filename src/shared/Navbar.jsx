@@ -3,11 +3,13 @@ import { FaCartShopping, FaUser } from "react-icons/fa6";
 import { MdMenu } from "react-icons/md";
 import { Link, NavLink } from "react-router-dom";
 import ProductContext from "../context/ProductProvider";
+import UserContext from "../context/UserProvider";
 
 
 function Navbar() {
 	const [showmenu, setshowmenu] = useState(false)
 	const {cartCount} = useContext(ProductContext)
+	const { user } = useContext(UserContext)
 	const navs = [
 		{
 			name: "About" ,
@@ -57,9 +59,22 @@ function Navbar() {
 				</div>
 		
 					<div className="flexRow gap-5 justify-center">
-						<span className="icon">
+						{user && (
+							<Link
+								to={"/profile"}
+								className="text-sm font-medium text-white hover:underline"
+							>
+								{user.name || user.email}
+							</Link>
+						)}
+						<Link
+							to={user ? "/profile" : "/register"}
+							className="icon"
+							aria-label={user ? "Profile" : "Register"}
+							title={user ? "Profile" : "Register"}
+						>
 							<FaUser/>
-						</span>
+						</Link>
 						<Link to={"/checkout"} className="icon relative">
 							<FaCartShopping/>
 							<span className="text-lg font-bold absolute top-[-21px] left-3 ">{cartCount}</span>
@@ -80,6 +95,14 @@ function Navbar() {
 				</Link> 
 
 				<div className="flexRow justify-between gap-5">
+						<Link
+							to={user ? "/profile" : "/register"}
+							className="icon"
+							aria-label={user ? "Profile" : "Register"}
+							title={user ? "Profile" : "Register"}
+						>
+							<FaUser/>
+						</Link>
 						<Link to={"/checkout"} className="icon relative">
 							<FaCartShopping/>
 							<span className="text-lg font-bold absolute top-[-21px] left-3 ">{cartCount}</span>

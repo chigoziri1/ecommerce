@@ -1,11 +1,11 @@
 import { createContext, useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { products } from "../../data/data";
+import { API_BASE } from "../config";
 
 const ProductContext = createContext();
 
 function ProductProvider({ children }) {
-  // eslint-disable-next-line no-unused-vars
   const [Products, setProducts] = useState(products);
 
   const [CartItems, setCartItems] = useState(
@@ -15,36 +15,65 @@ function ProductProvider({ children }) {
   const [cartCount, setCartCount] = useState(0);
   useEffect(() => {
     console.log("cart:", CartItems);
-    const total = CartItems?.reduce((acc, curr) => acc + curr?.quantity, 0);
-    if (total) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setCartCount(total);
-    }
+    const total =
+      CartItems?.reduce((acc, curr) => acc + (curr?.quantity || 0), 0) || 0;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCartCount(total);
   }, [CartItems]);
+
+  // Login merges the guest cart into the DB cart and publishes the result.
+  useEffect(() => {
+    const handleCartSynced = (event) => {
+      const items = Array.isArray(event.detail) ? event.detail : [];
+      setCartItems(items);
+      localStorage.setItem("cartItems", JSON.stringify(items));
+    };
+
+    window.addEventListener("cart:synced", handleCartSynced);
+    return () => window.removeEventListener("cart:synced", handleCartSynced);
+  }, []);
   const token = false;
 
-  // const HandleGetProduct = async () => {
-  //   try {
-  //     const response = await fetch("http://localhost:8000/products", {
-  //       method: "GET",
-  //     });
-  //     const data = await response.json();
-  //     if (response.ok) {
-  //       setProducts(data);
-  //     }
-  //   } catch (error) {
-  //     console.error("Error fetching products:", error);
-  //   }
-  // };
-
-  // useEffect(() => {
-  //   // eslint-disable-next-line react-hooks/set-state-in-effect
-  //   HandleGetProduct();
-  // }, []);
-
+  // The catalogue lives in Postgres now; the bundled list is only a fallback
+  // for when the API is unreachable (offline development, failed cold start).
   useEffect(() => {
-    console.log();
-  }, [Products]);
+    let cancelled = false;
+
+    const loadProducts = async () => {
+      try {
+        const response = await fetch(`${API_BASE}/store/products/`);
+        if (!response.ok) {
+          throw new Error(`Product request failed (${response.status})`);
+        }
+
+        const data = await response.json();
+        if (!Array.isArray(data)) {
+          throw new Error("Unexpected product response");
+        }
+
+        if (!cancelled) {
+          setProducts(
+            data.map((product) => ({
+              ...product,
+              id: Number(product.id),
+              // DRF serialises DecimalField as a string; the cart maths and
+              // toLocaleString() formatting both expect a number.
+              price: Number(product.price) || 0,
+              quantity: Number(product.quantity) || 0,
+            })),
+          );
+        }
+      } catch (error) {
+        console.error("Could not load products from the API:", error);
+      }
+    };
+
+    loadProducts();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const AddTOCart = async (prod, quantity, size) => {
     try {

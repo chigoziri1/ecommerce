@@ -1,7 +1,8 @@
 
 function Footer() {
+	const currentYear = new Date().getFullYear()
 	return (
-		<div>Footer</div>
+		<div>© {currentYear} My E-commerce Store. All rights reserved.</div>
 	)
 }
 
