@@ -6,6 +6,7 @@ function Input({
   id,
   required = false,
   autoComplete,
+  accept,
   className = "",
 }) {
   if (type === "file") {
@@ -14,6 +15,7 @@ function Input({
         <input
           id={id}
           type={type}
+          accept={accept}
           onChange={(e) => {
             setter(e.target.files[0]);
           }}

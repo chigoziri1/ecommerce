@@ -1,4 +1,4 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import { Link } from "react-router-dom";
 import Input from "../shared/Input";
 import Layout from "../shared/Layout";
@@ -12,20 +12,12 @@ function Register() {
   const [email, setemail] = useState("");
   const [image, setImage] = useState("");
   const [username, setUsername] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(() => {
-    console.log("name:", name);
-    console.log("phone:", phone);
-    console.log("password:", password);
-    console.log("email:", email);
-    console.log("image:", image);
-    console.log("username:", username);
-  }, [name, phone, password, email, image, username]);
-
-  const Submit = (e) => {
+  const Submit = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
-    console.log("Appending values to formdata..");
     const formData = new FormData();
 
     formData.append("name", name);
@@ -38,7 +30,12 @@ function Register() {
       formData.append("image", image);
     }
 
-    HandleRegister(formData);
+    setIsSubmitting(true);
+    try {
+      await HandleRegister(formData);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
   return (
     <Layout>
@@ -81,13 +78,14 @@ function Register() {
               value={password}
               setter={setPassword}
             />
-            <Input type={"file"} value={image} setter={setImage} />
+            <Input type={"file"} accept={"image/*"} value={image} setter={setImage} />
             <div className="flex justify-center items-center mt-3">
               <button
                 type="submit"
-                className=" p-2 flex justify-center items-center bg-white text-black rounded-md"
+                disabled={isSubmitting}
+                className=" p-2 flex justify-center items-center bg-white text-black rounded-md disabled:opacity-60"
               >
-                Submit
+                {isSubmitting ? "Submitting..." : "Submit"}
               </button>
             </div>
             <p className="text-center text-sm text-gray-300">

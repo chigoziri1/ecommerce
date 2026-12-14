@@ -9,15 +9,35 @@ const CART_SYNC_KEY = "cartSyncedFor";
 const CART_SYNCED_EVENT = "cart:synced";
 
 function getErrorMessage(data, fallback) {
-  return (
-    data?.detail ||
-    data?.error ||
-    data?.message ||
-    data?.email?.[0] ||
-    data?.password?.[0] ||
-    data?.non_field_errors?.[0] ||
-    fallback
-  );
+  if (!data) return fallback;
+  if (typeof data === "string") return data;
+
+  // DRF returns field errors as {field: ["message"]}; surface whichever field
+  // failed instead of collapsing everything to a generic message.
+  const preferred = [
+    "detail",
+    "error",
+    "message",
+    "non_field_errors",
+    "email",
+    "password",
+    "phone",
+    "username",
+    "name",
+    "image",
+  ];
+
+  for (const key of preferred) {
+    const value = data[key];
+    if (Array.isArray(value) && value.length) return String(value[0]);
+    if (typeof value === "string" && value) return value;
+  }
+
+  const first = Object.values(data)
+    .flat()
+    .find((value) => typeof value === "string" && value);
+
+  return first || fallback;
 }
 
 function readLocalCart() {
