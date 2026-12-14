@@ -219,20 +219,48 @@ function UserProvider({ children }) {
       if (res.ok) {
         console.log(data);
         toast.success(data.message);
+        return true;
       } else {
         const message = getErrorMessage(data, "Registration failed.");
         console.log(message);
         toast.error(message);
+        return false;
       }
     } catch (error) {
       console.log(error);
       toast.error("Unable to connect to the server.");
+      return false;
+    }
+  };
+
+  const HandleResendVerification = async (email) => {
+    try {
+      const res = await fetch(`${API_BASE}/store/resend-verification/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await res.json().catch(() => null);
+
+      if (res.ok) {
+        toast.success(data?.message || "Verification email sent.");
+        return true;
+      }
+
+      toast.error(
+        getErrorMessage(data, "Could not resend the verification email."),
+      );
+      return false;
+    } catch {
+      toast.error("Unable to connect to the server.");
+      return false;
     }
   };
 
   return (
     <UserContext.Provider
-      value={{ user, HandleRegister, HandleLogin, HandleLogout }}
+      value={{ user, HandleRegister, HandleResendVerification, HandleLogin, HandleLogout }}
     >
       {children}
     </UserContext.Provider>
